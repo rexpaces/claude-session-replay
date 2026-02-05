@@ -2,6 +2,10 @@
 
 A CLI tool that replays development sessions in the terminal with Claude-inspired styling. Perfect for demos, screen recordings, and showcasing coding workflows.
 
+## Demo
+
+![Claude Session Replay Demo](claude-session-sample.gif)
+
 ## Installation
 
 ```bash
@@ -59,46 +63,3 @@ Record and convert to GIF:
 node replay.js session.md --record --video -o demo.gif
 ```
 
-## Session File Format
-
-Session files are Markdown files with messages identified by line prefixes:
-
-- **Human messages** start with `❯`
-- **Claude messages** start with `⏺`
-
-### Example Session
-
-```markdown
-❯ Can you refactor this function to be cleaner?
-
-```js
-function add(x,y){return x+y}
-```
-
-⏺ Sure! Here's a cleaner version with better formatting:
-
-⏺ ```js
-⏺ function add(x, y) {
-⏺   return x + y;
-⏺ }
-⏺ ```
-
-⏺ I added:
-⏺ - Proper spacing around parameters
-⏺ - Consistent indentation
-
-❯ Perfect, thanks!
-
-⏺ You're welcome! Let me know if you need anything else.
-```
-
-## Features
-
-- **Styled output**: Human messages in white, Claude messages in cyan
-- **Typing indicator**: Shows "Claude is typing..." animation before Claude responds
-- **Configurable pacing**: Adjust pause duration between speaker turns
-- **Recording support**: Capture replays as asciinema recordings or GIFs
-
-## License
-
-MIT
