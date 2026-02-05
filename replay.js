@@ -138,14 +138,20 @@ function extractCodeLineNumber(line) {
   return null;
 }
 
-// Detect a continuation line (no line number, indented, starts with + or space for diff continuation)
-// Example: "         +utDir, chunkDuration);"
-function extractContinuationLine(line) {
-  // Continuation lines are indented but have no line number.
-  // They typically match: leading spaces followed by +/- and then content
-  const match = line.match(/^(\s{8,})([+\- ])(.*)$/);
-  if (match) {
-    return { prefix: match[1], diffMarker: match[2], code: match[3] };
+// Detect a continuation line (no line number, indented, part of a wrapped long line)
+// In diff blocks, continuation lines start with a diff marker (+, -, or space).
+// In non-diff (Write) blocks, continuation lines have no diff marker.
+function extractContinuationLine(line, isDiff) {
+  if (isDiff) {
+    const match = line.match(/^(\s{8,})([+\- ])(.*)$/);
+    if (match) {
+      return { prefix: match[1], diffMarker: match[2], code: match[3] };
+    }
+  } else {
+    const match = line.match(/^(\s{8,})(.+)$/);
+    if (match) {
+      return { prefix: match[1], diffMarker: null, code: match[2] };
+    }
   }
   return null;
 }
@@ -248,7 +254,7 @@ async function replay(filePath, pauseMs) {
     }
 
     // 2. Result line: "⎿  Wrote N lines" or "⎿  Added N lines, removed M lines"
-    const resultMatch = line.match(/⎿\s+(Wrote \d+ lines|Added \d+ lines|No changes)/);
+    const resultMatch = line.match(/⎿\s+(Wrote \d+ lines?|Added \d+ lines?|No changes)/);
     if (resultMatch && pendingFilename) {
       inCodeOutput = true;
       isDiffBlock = resultMatch[1].startsWith('Added');
@@ -268,8 +274,8 @@ async function replay(filePath, pauseMs) {
       continue;
     }
 
-    // 3. Expansion line: "… +N lines (ctrl+o to expand)"
-    if (inCodeOutput && line.match(/…\s\+\d+ lines/)) {
+    // 3. Expansion/collapse line: "… +N lines (ctrl+o to expand)" or "     ..."
+    if (inCodeOutput && (line.match(/…\s\+\d+ lines/) || line.match(/^\s+\.\.\.$/))) {
       // Flush buffered code before expansion line
       if (codeBlockLines.length > 0) {
         await flushCodeBlock(codeBlockLines, codeBlockLang);
@@ -300,7 +306,7 @@ async function replay(filePath, pauseMs) {
       }
 
       // 5. Continuation line (no line number, part of a wrapped long line)
-      const continuation = extractContinuationLine(line);
+      const continuation = extractContinuationLine(line, isDiffBlock);
       if (continuation && codeBlockLines.length > 0) {
         // Append to the previous line's code
         codeBlockLines[codeBlockLines.length - 1].code += continuation.code;
