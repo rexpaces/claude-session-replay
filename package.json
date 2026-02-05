@@ -1,0 +1,26 @@
+{
+  "name": "claude-session-replay",
+  "version": "1.0.0",
+  "description": "A CLI tool to replay development sessions in the terminal with Claude-inspired styling",
+  "type": "module",
+  "main": "replay.js",
+  "bin": {
+    "replay": "./replay.js"
+  },
+  "scripts": {
+    "start": "node replay.js",
+    "record": "node replay.js --record"
+  },
+  "keywords": [
+    "cli",
+    "terminal",
+    "replay",
+    "session",
+    "claude"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^5.3.0",
+    "cli-highlight": "^2.1.11"
+  }
+}
